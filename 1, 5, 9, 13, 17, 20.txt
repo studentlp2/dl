@@ -1,0 +1,74 @@
+#1. Import the necessary packages 
+#%pip install tensorflow
+#%pip install keras
+#%pip install matplotlib
+import tensorflow as tf
+from tensorflow import keras 
+from tensorflow.keras import layers
+import numpy as np
+import matplotlib.pyplot as plt
+%matplotlib inline
+
+
+
+#2. Load the training and testing data(MNIST) 
+(x_train,y_train),(x_test,y_test)=keras.datasets.mnist.load_data()
+
+
+
+x_train=x_train/255
+x_test+x_test/255
+print("shape train:",x_train.shape)
+print("shape test:",x_test.shape)
+
+
+
+plt.matshow(x_train[102],cmap='gray')
+plt.show()
+
+
+
+print(y_train[102])
+
+
+
+#3. Define the network architecture using keras
+model=keras.Sequential([
+    keras.layers.Flatten(input_shape=(28,28)),
+    keras.layers.Dense(100,activation='relu'),
+    keras.layers.Dense(10,activation='softmax'),
+])
+
+
+
+# 4. Train the model using SGD 
+model.compile(
+    optimizer='sgd',
+    loss='sparse_categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+
+
+his=model.fit(x_train,y_train,epochs=5)
+
+
+
+
+# 5. Evaluate the network 
+loss,accuracy=model.evaluate(x_test,y_test)
+print("test loss:",loss)
+print("test accuracy",accuracy)
+
+
+
+
+# Plot the training loss and accuracy 
+plt.plot(his.history['loss'],label='training_loss')
+plt.plot(his.history['accuracy'],label='traning accuracy')
+
+plt.xlabel('epochs')
+plt.ylabel('Value')
+plt.title("traning loss and accuracy")
+plt.legend()
+plt.show()
