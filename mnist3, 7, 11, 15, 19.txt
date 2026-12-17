@@ -1,0 +1,97 @@
+#a. Import required libraries 
+# #%pip install tensorflow
+# #%pip install keras
+# #%pip install matplotlib
+# #%pip install scikit-learn
+# %pip install pandas scikit-learn
+import matplotlib.pyplot as plt
+import numpy as np
+import tensorflow as tf
+from tensorflow import keras
+from tensorflow.keras import layers
+
+
+
+
+#b. Upload/access the dataset 
+(x_train, y_train), (x_test, y_test) = keras.datasets.mnist.load_data()
+
+x_train = x_train / 255.0
+x_test = x_test / 255.0
+
+x_train = x_train.reshape(-1, 784)
+x_test = x_test.reshape(-1, 784)
+
+# Select normal digit 1
+x_train = x_train[y_train == 1]
+
+print(x_train.shape)
+print(x_test.shape)
+
+
+
+
+#c. Encoder converts it into latent representation 
+encoder = keras.Sequential([
+    keras.layers.Input(shape=(784,)),
+    keras.layers.Dense(64, activation='relu'),
+    keras.layers.Dense(32, activation='relu'),
+    keras.layers.Dense(16, activation='relu'),
+    keras.layers.Dense(8, activation='relu')
+])
+
+
+
+
+#d. Decoder networks convert it back to the original input 
+decoder = keras.Sequential([
+    keras.layers.Input(shape=(8,)),
+    keras.layers.Dense(16, activation='relu'),
+    keras.layers.Dense(32, activation='relu'),
+    keras.layers.Dense(64, activation='relu'),
+    keras.layers.Dense(784, activation='sigmoid')
+])
+
+
+
+
+#e. Compile the models with Optimizer, Loss, and Evaluation
+model = keras.Sequential([encoder, decoder])
+
+
+
+
+model.compile(
+    optimizer='adam',
+    loss='msle',
+    metrics=['mse']
+)
+
+
+
+
+history = model.fit(
+    x_train, x_train,
+    epochs=10,
+    batch_size=512
+)
+
+
+
+
+loss, mse = model.evaluate(x_test, x_test)
+print("Test Loss:", loss)
+print("Test MSE:", mse)
+
+
+
+
+
+plt.plot(history.history['loss'], label='Loss')
+plt.plot(history.history['mse'], label='MSE')
+
+plt.xlabel('Epochs')
+plt.ylabel('Value')
+plt.title('Loss and MSE')
+plt.legend()
+plt.show()
