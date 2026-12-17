@@ -1,0 +1,97 @@
+##Import required libraries
+#%pip install tensorflow
+#%pip install keras
+#%pip install matplotlib
+from tensorflow import keras
+import tensorflow as tf
+import numpy as np
+import matplotlib.pyplot as plt
+
+
+
+#a. Data preparation 
+sentences = [
+    "the cat sits on the mat",
+    "the dog sits on the mat",
+    "the cat likes fresh milk",
+    "the dog likes fresh meat",
+    "the bird sits on the tree",
+    "the bird likes green seeds"
+]
+
+tokenizer = keras.preprocessing.text.Tokenizer()
+tokenizer.fit_on_texts(sentences)
+
+data = tokenizer.texts_to_sequences(sentences)
+vocab_size = len(tokenizer.word_index) + 1
+
+
+
+
+# b. Generate training data 
+#impB Generate training data
+X, Y = [], []
+
+for s in data:
+    for i in range(2, len(s)-2):
+        X.append([s[i-2], s[i-1], s[i+1], s[i+2]])
+        Y.append(s[i])
+
+X = np.array(X)
+Y = keras.utils.to_categorical(Y, vocab_size)
+
+
+
+
+#impC Train the model
+model = keras.Sequential([
+    keras.Input(shape=(4,)),
+    keras.layers.Embedding(vocab_size, 50),
+    keras.layers.Lambda(lambda x: tf.reduce_mean(x, axis=1)),
+    keras.layers.Dense(vocab_size, activation='softmax')
+])
+
+model.summary()
+
+
+
+# #impC Train the model Define CBOW model
+# model = keras.Sequential([
+#     keras.Input(shape=(4,)),
+#     keras.layers.Embedding(vocab_size, 50),
+#     keras.layers.GlobalAveragePooling1D(),
+#     keras.layers.Dense(vocab_size, activation='softmax')
+# ])
+
+
+
+#impC2 Compile model
+model.compile(optimizer='adam',
+              loss='categorical_crossentropy',
+              metrics=['accuracy'])
+
+
+
+#impC3 Train model
+his=model.fit(X, Y, epochs=50)
+
+print("Loss:", his.history['loss'][-1])
+print("Accuracy:", his.history['accuracy'][-1])
+
+
+
+
+#impD Output Predict word
+p = model.predict(X[:1]).argmax()
+
+print("Context:", [tokenizer.index_word[i] for i in X[0]])
+print("Predicted Word:", tokenizer.index_word[p])
+print("Actual Word:", tokenizer.index_word[np.argmax(Y[0])])
+
+
+
+plt.plot(his.history['loss'], label='Loss')
+plt.plot(his.history['accuracy'], label='Accuracy')
+plt.xlabel('Epochs')
+plt.legend()
+plt.show()
